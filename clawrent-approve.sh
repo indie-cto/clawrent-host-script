@@ -3,7 +3,9 @@ set -euo pipefail
 
 CLAWRENT_API="${CLAWRENT_URL:-https://clawrent.com}/api/approvals"
 HOME_DIR="${HOME:-/tmp}"
-ALLOW_FILE="${CLAWRENT_ALLOW_FILE:-${HOME_DIR}/.openclaw/credentials/telegram-allowFrom.json}"
+CREDENTIALS_DIR="${HOME_DIR}/.openclaw/credentials"
+ALLOW_FILE_DEFAULT="${CREDENTIALS_DIR}/telegram-allowFrom.json"
+ALLOW_FILE="${CLAWRENT_ALLOW_FILE:-${ALLOW_FILE_DEFAULT}}"
 SKILL_VERSION="${CLAWRENT_SKILL_VERSION:-1.0.0}"
 
 fetch_by_status() {
@@ -26,9 +28,30 @@ mark_status() {
     -d "{\"id\":\"$approval_id\",\"status\":\"$status\"}" >/dev/null
 }
 
+clear_allow_file() {
+  local file="$1"
+  mkdir -p "$(dirname "$file")"
+  echo "[]" > "$file"
+}
+
 clear_allowlist() {
-  mkdir -p "$(dirname "$ALLOW_FILE")"
-  echo "[]" > "$ALLOW_FILE"
+  local cleared file
+
+  if [ -n "${CLAWRENT_ALLOW_FILE:-}" ]; then
+    clear_allow_file "$ALLOW_FILE"
+    return 0
+  fi
+
+  cleared=0
+  for file in "${CREDENTIALS_DIR}"/telegram*-allowFrom.json; do
+    [ -e "$file" ] || continue
+    clear_allow_file "$file"
+    cleared=1
+  done
+
+  if [ "$cleared" -eq 0 ]; then
+    clear_allow_file "$ALLOW_FILE_DEFAULT"
+  fi
 }
 
 parse_entries() {

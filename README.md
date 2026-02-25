@@ -30,6 +30,10 @@ export CLAWRENT_SKILL_VERSION=1.0.0
 export CLAWRENT_ALLOW_FILE=$HOME/.openclaw/credentials/telegram-allowFrom.json
 ```
 
+Allowlist cleanup behavior on lease expiration:
+- if `CLAWRENT_ALLOW_FILE` is set, only that file is cleared;
+- otherwise all `telegram*-allowFrom.json` files in `~/.openclaw/credentials` are cleared.
+
 ## Quick setup
 
 ```bash
