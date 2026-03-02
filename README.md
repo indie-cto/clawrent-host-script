@@ -20,6 +20,7 @@ export CLAWRENT_URL=https://your-custom-domain
 
 ```bash
 export CLAWRENT_TOKEN=...   # token from Clawrent host profile
+export CLAWRENT_AGENT=...   # exact OpenClaw agent name used by this cron
 ```
 
 Optional:
@@ -32,7 +33,7 @@ export CLAWRENT_ALLOW_FILE=$HOME/.openclaw/credentials/telegram-allowFrom.json
 
 Allowlist cleanup behavior on lease expiration:
 - if `CLAWRENT_ALLOW_FILE` is set, only that file is cleared;
-- otherwise all `telegram*-allowFrom.json` files in `~/.openclaw/credentials` are cleared.
+- otherwise only `telegram-<agent>-allowFrom.json` for `CLAWRENT_AGENT` is cleared.
 
 ## Quick setup
 
